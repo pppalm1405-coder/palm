@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sawai Academy - ระบบจัดการโรงเรียนปลาสวาย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #0f172a; }
+        /* พื้นหลังบ่อปลา */
+        .pond-bg { 
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        /* Animation ปลาลอย */
+        .float-anim { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="pond-bg text-white">
+
+    <nav class="bg-slate-900/90 border-b border-slate-700 backdrop-blur-md sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-tr from-blue-600 to-teal-400 rounded-full flex items-center justify-center text-3xl shadow-blue-500/50 shadow-lg float-anim">
+                🐟
+            </div>
+            <div>
+                <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-teal-300">SAWAI ACADEMY</h1>
+                <p class="text-xs text-slate-400">ระบบจัดการห้องเรียนภาษาปลาสวาย</p>
+            </div>
+        </div>
+        <button onclick="openAddStudentModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all shadow-lg hover:shadow-blue-500/30 flex items-center gap-2">
+            <i class="fas fa-plus-circle"></i> รับนักเรียนใหม่
+        </button>
+    </nav>
+
+    <div class="max-w-7xl mx-auto p-6">
+        
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <div class="bg-black border border-slate-800 rounded-3xl p-8 relative overflow-hidden group shadow-2xl">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fas fa-fish text-8xl text-white"></i>
+                </div>
+                <p class="text-slate-400 text-sm font-medium uppercase tracking-wider">จำนวนปลาในบ่อ (นักเรียน)</p>
+                <div class="mt-4 flex items-baseline gap-2">
+                    <h2 id="totalStudents" class="text-6xl font-bold text-white tracking-tight">0</h2>
+                    <span class="text-xl text-slate-500">คน</span>
+                </div>
+            </div>
+
+            <div class="bg-black border border-slate-800 rounded-3xl p-8 relative overflow-hidden group shadow-2xl">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fas fa-stopwatch text-8xl text-yellow-500"></i>
+                </div>
+                <p class="text-slate-400 text-sm font-medium uppercase tracking-wider">เวลาว่ายน้ำรวม (ชั่วโมงเรียน)</p>
+                <div class="mt-4 flex items-baseline gap-2">
+                    <h2 id="totalHours" class="text-6xl font-bold text-yellow-400 tracking-tight">0</h2>
+                    <span class="text-xl text-slate-500">ชั่วโมง</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="flex justify-between items-end mb-6">
+                <h3 class="text-2xl font-semibold flex items-center gap-2">
+                    <i class="fas fa-water text-blue-400"></i> สมาชิกในบ่อปลาสวาย
+                </h3>
+            </div>
+            
+            <div id="studentList" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                </div>
+        </section>
+
+        <section class="bg-slate-800/50 rounded-3xl p-6 border border-slate-700 backdrop-blur-sm">
+            <h3 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                <i class="fas fa-history text-slate-400"></i> ประวัติการเรียน (Log)
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-slate-400 text-sm border-b border-slate-700">
+                            <th class="p-4 font-medium">วัน/เวลา</th>
+                            <th class="p-4 font-medium">ชื่อนักเรียน</th>
+                            <th class="p-4 font-medium">กิจกรรม</th>
+                            <th class="p-4 font-medium text-right">จำนวนชั่วโมง</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList" class="text-sm divide-y divide-slate-700/50">
+                        </tbody>
+                </table>
+                <div id="emptyHistory" class="text-center py-8 text-slate-500 hidden">ยังไม่มีข้อมูลการเรียน</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 1. ตัวแปรเก็บข้อมูล (State)
+        let students = JSON.parse(localStorage.getItem('sawai_students')) || [];
+        let historyLogs = JSON.parse(localStorage.getItem('sawai_logs')) || [];
+
+        // 2. ฟังก์ชันเริ่มต้น (Init)
+        function init() {
+            renderStudents();
+            renderHistory();
+            updateDashboard();
+        }
+
+        // 3. ฟังก์ชันคำนวณ Level ปลาสวาย (Gamification)
+        function getRank(hours) {
+            if (hours >= 50) return { name: '🐋 พญาปลาสวาย (Legend)', color: 'text-yellow-400', icon: '👑' };
+            if (hours >= 20) return { name: '🦈 ปลาสวายรุ่นใหญ่ (Master)', color: 'text-red-400', icon: '🔥' };
+            if (hours >= 10) return { name: '🐟 ปลาสวายฝึกหัด (Junior)', color: 'text-blue-400', icon: '💧' };
+            return { name: '🥚 ไข่ปลา (Novice)', color: 'text-slate-400', icon: '🌱' };
+        }
+
+        // 4. ฟังก์ชันแสดงผลนักเรียน (Render Students)
+        function renderStudents() {
+            const container = document.getElementById('studentList');
+            container.innerHTML = '';
+
+            if (students.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-10 border-2 border-dashed border-slate-700 rounded-3xl text-slate-500">
+                        <i class="fas fa-fish text-4xl mb-3 opacity-50"></i><br>
+                        ยังไม่มีปลาในบ่อ กดปุ่ม "รับนักเรียนใหม่" ด้านบน
+                    </div>
+                `;
+                return;
+            }
+
+            students.forEach((student, index) => {
+                const rank = getRank(student.hours);
+                // สร้าง HTML Card สำหรับนักเรียนแต่ละคน
+                const card = document.createElement('div');
+                card.className = 'bg-slate-800 border border-slate-700 rounded-2xl p-5 text-center hover:scale-105 transition-transform duration-300 cursor-pointer shadow-lg group relative';
+                card.onclick = () => addHoursModal(index); // กดเพื่อเพิ่มชั่วโมง
+
+                card.innerHTML = `
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="event.stopPropagation(); deleteStudent(${index})" class="text-red-500 hover:text-red-400 text-xs bg-slate-900 px-2 py-1 rounded"><i class="fas fa-trash"></i> ลบ</button>
+                    </div>
+                    <div class="relative inline-block mb-3">
+                        <img src="${student.image || 'https://api.dicebear.com/7.x/adventurer/svg?seed=' + student.name}" class="w-24 h-24 rounded-full bg-slate-700 mx-auto border-4 border-slate-900 group-hover:border-blue-500 transition-colors">
+                        <div class="absolute -bottom-2 -right-2 bg-slate-900 text-xl w-8 h-8 flex items-center justify-center rounded-full shadow-md" title="${rank.name}">${rank.icon}</div>
+                    </div>
+                    <h4 class="font-bold text-lg text-white truncate">${student.name}</h4>
+                    <p class="text-xs ${rank.color} mb-3 font-medium">${rank.name}</p>
+                    <div class="bg-slate-900/50 rounded-lg py-2 px-3 flex justify-between items-center">
+                        <span class="text-xs text-slate-400">สะสม</span>
+                        <span class="font-bold text-blue-400">${student.hours} ชม.</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 5. ฟังก์ชันแสดงประวัติ (Render History)
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const emptyMsg = document.getElementById('emptyHistory');
+            list.innerHTML = '';
+
+            if (historyLogs.length === 0) {
+                emptyMsg.classList.remove('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                // แสดงแค่ 10 รายการล่าสุด
+                historyLogs.slice().reverse().slice(0, 10).forEach(log => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b border-slate-800/50 hover:bg-slate-700/30 transition-colors';
+                    tr.innerHTML = `
+                        <td class="p-4 text-slate-400 text-xs">${log.date}</td>
+                        <td class="p-4 font-medium text-white">${log.studentName}</td>
+                        <td class="p-4 text-slate-300">${log.note || 'เข้าเรียนปกติ'}</td>
+                        <td class="p-4 text-right font-bold text-green-400">+${log.hours}</td>
+                    `;
+                    list.appendChild(tr);
+                });
+            }
+        }
+
+        // 6. อัปเดต Dashboard
+        function updateDashboard() {
+            document.getElementById('totalStudents').innerText = students.length;
+            const totalH = students.reduce((sum, s) => sum + (parseFloat(s.hours) || 0), 0);
+            document.getElementById('totalHours').innerText = totalH;
+            
+            // บันทึกลง LocalStorage
+            localStorage.setItem('sawai_students', JSON.stringify(students));
+            localStorage.setItem('sawai_logs', JSON.stringify(historyLogs));
+        }
+
+        // --- ACTIONS ---
+
+        // เพิ่มนักเรียนใหม่
+        async function openAddStudentModal() {
+            const { value: formValues } = await Swal.fire({
+                title: 'รับนักเรียนเข้าบ่อใหม่ 🐟',
+                background: '#1e293b',
+                color: '#fff',
+                html:
+                    '<input id="swal-input1" class="swal2-input bg-slate-700 text-white border-none" placeholder="ชื่อเล่นนักเรียน">' +
+                    '<input id="swal-input2" class="swal2-input bg-slate-700 text-white border-none" placeholder="ลิงก์รูปภาพ (ถ้ามี หรือปล่อยว่าง)">',
+                focusConfirm: false,
+                confirmButtonText: 'บันทึกข้อมูล',
+                confirmButtonColor: '#2563eb',
+                preConfirm: () => {
+                    return [
+                        document.getElementById('swal-input1').value,
+                        document.getElementById('swal-input2').value
+                    ]
+                }
+            });
+
+            if (formValues && formValues[0]) {
+                students.push({
+                    name: formValues[0],
+                    image: formValues[1],
+                    hours: 0,
+                    joinedDate: new Date().toLocaleDateString('th-TH')
+                });
+                renderStudents();
+                updateDashboard();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'เพิ่มเรียบร้อย!',
+                    text: 'น้องปลาตัวใหม่ลงบ่อแล้ว',
+                    background: '#1e293b',
+                    color: '#fff',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+        }
+
+        // เพิ่มชั่วโมงเรียน (ให้อาหาร)
+        async function addHoursModal(index) {
+            const student = students[index];
+            const { value: hours } = await Swal.fire({
+                title: `เพิ่มเวลาเรียนให้ ${student.name}`,
+                text: 'ใส่จำนวนชั่วโมงที่เรียนวันนี้',
+                input: 'number',
+                inputPlaceholder: 'เช่น 1.5 หรือ 2',
+                background: '#1e293b',
+                color: '#fff',
+                confirmButtonText: 'ยืนยัน',
+                confirmButtonColor: '#10b981',
+                showCancelButton: true,
+                cancelButtonText: 'ยกเลิก'
+            });
+
+            if (hours) {
+                const h = parseFloat(hours);
+                if (h > 0) {
+                    // อัปเดตข้อมูลนักเรียน
+                    student.hours = (parseFloat(student.hours) || 0) + h;
+                    
+                    // บันทึก Log
+                    historyLogs.push({
+                        date: new Date().toLocaleString('th-TH'),
+                        studentName: student.name,
+                        hours: h,
+                        note: 'เข้าเรียนภาษาปลาสวาย'
+                    });
+
+                    renderStudents();
+                    renderHistory();
+                    updateDashboard();
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'เยี่ยมมาก!',
+                        text: `เพิ่ม ${h} ชั่วโมงให้ ${student.name} แล้ว`,
+                        background: '#1e293b',
+                        color: '#fff',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            }
+        }
+
+        // ลบนักเรียน
+        function deleteStudent(index) {
+            Swal.fire({
+                title: 'ยืนยันการลบ?',
+                text: "ข้อมูลจะหายไปถาวรเลยนะ!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'ใช่ ลบเลย',
+                cancelButtonText: 'ยกเลิก',
+                background: '#1e293b',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    students.splice(index, 1);
+                    renderStudents();
+                    updateDashboard();
+                }
+            })
+        }
+
+        // รันฟังก์ชันแรกเมื่อเปิดเว็บ
+        init();
+
+    </script>
+</body>
+</html>
